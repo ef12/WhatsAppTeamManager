@@ -963,8 +963,9 @@ class TeamStore {
           whereArgs: [matchId],
         );
         for (final entry in options.entries) {
-          if (entry.value < 1 || entry.value > 3)
+          if (entry.value < 1 || entry.value > 3) {
             throw ArgumentError('Invalid attendance status');
+          }
           await txn.insert('whatsapp_poll_options', {
             'match_id': matchId,
             'option_name': entry.key,
@@ -1130,8 +1131,9 @@ class TeamStore {
           vote.updatedAt == null ||
           vote.options.length > 1 ||
           (vote.options.isNotEmpty &&
-              !options.containsKey(vote.options.single)))
+              !options.containsKey(vote.options.single))) {
         continue;
+      }
       final playerIds =
           mappedVoters[vote.voterId] ??
           inferredVoterPlayers(vote.voter, roster);
@@ -1163,8 +1165,9 @@ class TeamStore {
       if (previous != null &&
           previous['poll_id'] == poll.id &&
           previous['voter_id'] == vote.voterId &&
-          (previous['vote_at'] as String? ?? '').compareTo(voteAt) >= 0)
+          (previous['vote_at'] as String? ?? '').compareTo(voteAt) >= 0) {
         continue;
+      }
       final existing = await txn.query(
         'attendance',
         columns: ['status'],

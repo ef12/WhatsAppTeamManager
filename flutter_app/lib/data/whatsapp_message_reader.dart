@@ -107,8 +107,9 @@ class WhatsAppPollSnapshot {
 List<String> _optionNames(Object? raw) => (raw as List<dynamic>? ?? const [])
     .map((option) {
       if (option is String) return option.trim();
-      if (option is Map<String, dynamic>)
+      if (option is Map<String, dynamic>) {
         return option['name']?.toString().trim() ?? '';
+      }
       return '';
     })
     .where((name) => name.isNotEmpty)

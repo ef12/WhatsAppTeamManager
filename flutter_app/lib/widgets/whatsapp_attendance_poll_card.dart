@@ -344,8 +344,9 @@ class _WhatsAppAttendancePollCardState
       );
       widget.onAttendanceChanged();
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         setState(() => _status = 'Could not configure attendance: $error');
+      }
     }
   }
 

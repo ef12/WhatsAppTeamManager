@@ -163,8 +163,9 @@ class _WhatsAppReaderCardState extends State<WhatsAppReaderCard> {
         _reader
             .readToday()
             .then((result) {
-              if (mounted && event['groupId'] == _selectedGroup)
+              if (mounted && event['groupId'] == _selectedGroup) {
                 _onEvent(result.json);
+              }
             })
             .catchError(
               (Object error) => _append('Could not read messages: $error'),
@@ -310,7 +311,9 @@ class _WhatsAppReaderCardState extends State<WhatsAppReaderCard> {
       );
       return;
     }
-    if (!await authorization.hasCaptureConsent()) {
+    final hasCaptureConsent = await authorization.hasCaptureConsent();
+    if (!mounted) return;
+    if (!hasCaptureConsent) {
       final accepted = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(

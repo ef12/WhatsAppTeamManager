@@ -16,14 +16,12 @@ class WindowsWhatsAppMessageReader implements WhatsAppMessageReader {
 
   final String _dataDirectory;
   String? _selectedGroupId;
-  String? _selectedGroupName;
   bool _selectionPending = false;
   DatabaseFactory? _databaseFactory;
   final StreamController<Map<String, dynamic>> _eventController =
       StreamController<Map<String, dynamic>>.broadcast();
   Process? _companionProcess;
   bool get isRunning => _companionProcess != null;
-  Directory? _companionDirectory;
 
   String get _databasePath => path.join(_dataDirectory, 'messages.sqlite');
   String get _selectionPath => path.join(_dataDirectory, 'selected-group.json');
@@ -62,7 +60,6 @@ class WindowsWhatsAppMessageReader implements WhatsAppMessageReader {
         'The WhatsApp reader files are missing. Reinstall the app with its companion files.',
       );
     }
-    _companionDirectory = companion;
     final bundledNode = File(path.join(companion.path, 'runtime', 'node.exe'));
     final process = await Process.start(
       bundledNode.existsSync() ? bundledNode.path : 'node',
@@ -175,7 +172,6 @@ class WindowsWhatsAppMessageReader implements WhatsAppMessageReader {
     if (!await file.exists()) {
       if (!_selectionPending) {
         _selectedGroupId = null;
-        _selectedGroupName = null;
       }
       return;
     }
@@ -185,7 +181,6 @@ class WindowsWhatsAppMessageReader implements WhatsAppMessageReader {
       _selectionPending = false;
     } else if (!_selectionPending) {
       _selectedGroupId = diskId;
-      _selectedGroupName = data['name'] as String?;
     }
   }
 
@@ -195,10 +190,11 @@ class WindowsWhatsAppMessageReader implements WhatsAppMessageReader {
     final group = groups
         .where((candidate) => candidate.id == groupId)
         .firstOrNull;
-    if (group == null)
+    if (group == null) {
       throw StateError(
         'That group is not available from the connected WhatsApp account.',
       );
+    }
     final file = File(_requestPath);
     final temporary = File('$_requestPath.tmp');
     await temporary.writeAsString(
@@ -206,7 +202,6 @@ class WindowsWhatsAppMessageReader implements WhatsAppMessageReader {
     );
     await temporary.rename(file.path);
     _selectedGroupId = group.id;
-    _selectedGroupName = group.name;
     _selectionPending = true;
   }
 

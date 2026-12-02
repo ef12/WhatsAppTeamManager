@@ -7,10 +7,12 @@ WindowsWhatsAppMessageReader? _windowsReader;
 AndroidWhatsAppMessageReader? _androidReader;
 
 WhatsAppMessageReader createWhatsAppMessageReader() {
-  if (Platform.isAndroid)
+  if (Platform.isAndroid) {
     return _androidReader ??= AndroidWhatsAppMessageReader();
-  if (Platform.isWindows)
+  }
+  if (Platform.isWindows) {
     return _windowsReader ??= WindowsWhatsAppMessageReader();
+  }
   throw UnsupportedError(
     'WhatsApp reader is available on Android and Windows.',
   );
