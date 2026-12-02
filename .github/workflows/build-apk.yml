@@ -18,6 +18,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: companion/android-spike/go.mod
+          cache-dependency-path: companion/android-spike/go.sum
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -40,6 +44,17 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
+      - name: Build Android WhatsApp bridge
+        working-directory: companion/android-spike
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;28.2.13676358'
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          mobile_version=$(go list -m -f '{{.Version}}' golang.org/x/mobile)
+          go install "golang.org/x/mobile/cmd/gomobile@$mobile_version"
+          go install "golang.org/x/mobile/cmd/gobind@$mobile_version"
+          export PATH="$(go env GOPATH)/bin:$PATH"
+          gomobile bind -target=android -androidapi 26 -o bridge.aar .
       - name: Build debug APK
         working-directory: flutter_app
         env:
@@ -74,6 +89,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: companion/package-lock.json
+      - name: Install WhatsApp companion dependencies
+        working-directory: companion
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: npm ci
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
